@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
 using ToDo.Api.Data;
-using ToDo.Api.Endpoints;
 using ToDo.Api.Models;
+using ToDoAPI.EndPoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +24,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.MapTodoItemsEndpoint();
+
+app.MapToDoItemsEndpoint();
 
 //var toDoItemsEndpoint = app.MapGroup("/api/pendientes").WithTags("Pendientes");
 

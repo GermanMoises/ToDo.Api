@@ -26,7 +26,7 @@ namespace ToDo.Api.Data
                 {
                     Id = 2,
                     Name = "Pendiente 2",
-                    IsComplete = true
+                    IsComplete= true
                 });
             modelBuilder.Entity<ToDoItem>()
                 .HasData(new ToDoItem()
