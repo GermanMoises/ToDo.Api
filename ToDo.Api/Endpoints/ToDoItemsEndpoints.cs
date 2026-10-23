@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using System.Net.NetworkInformation;
 using System.Runtime.CompilerServices;
 using ToDo.Api.Data;
@@ -21,7 +22,7 @@ namespace ToDoAPI.EndPoints
             toDoItemsEndpoints.MapDelete("/{id:int}", DeleteToDoItem);
         }
 
-        private async static Task<IResult> GetAllToDoIems(AppDbContext dbContext)
+        private async static Task<IResult> GetAllToDoIems(AppDbContext dbContext, IMapper mapper)
         {
             var toDoItemDtos = await dbContext
             .ToDoItems.Select(p => new ToDoItemDto
@@ -30,13 +31,15 @@ namespace ToDoAPI.EndPoints
                 Name = p.Name,
                 IsCompleted = p.IsComplete
             })
+
+            .Select(p=> mapper.Map<ToDoItemDto>(p))           
             .ToListAsync();
 
           
             return Results.Ok(toDoItemDtos);
         }
 
-        private async static Task<IResult> GetToDoItemById(AppDbContext dbContext, int id)
+        private async static Task<IResult> GetToDoItemById(AppDbContext dbContext, IMapper mapper,int id)
         {
             var toDoItem = await dbContext
             .ToDoItems
@@ -45,38 +48,35 @@ namespace ToDoAPI.EndPoints
             {
                 return Results.NotFound();
             }
-            var toDoItemDto = new ToDoItemDto
-            {
-                Id = toDoItem.Id,
-                Name = toDoItem.Name,
-                IsCompleted = toDoItem.IsComplete
-            };
-            return Results.Ok(toDoItem);
+          
+            var toDoItemDto = mapper.Map<ToDoItemDto>(toDoItem);
+            return Results.Ok(toDoItemDto);
         }
 
-        private async static Task<IResult> CreateToDoItem(AppDbContext dbContext, CreateToDoItemDto createToDoItemDto)
+        private async static Task<IResult> CreateToDoItem(
+            
+            CreateToDoItemDto createToDoItemDto, 
+            AppDbContext dbContext,
+            IMapper mapper)
         {
-            var toDoItem = new ToDoItem
-            {
-                Name = createToDoItemDto.Name,
-                IsComplete = false
-            };
-         
+          
+            var toDoItem = mapper.Map<ToDoItem>(createToDoItemDto);
+            toDoItem.IsComplete = false;
             await dbContext.ToDoItems.AddAsync(toDoItem);
             await dbContext.SaveChangesAsync();
 
-            var todoitemdto = new ToDoItemDto()
-            {
-                Id = toDoItem.Id,
-                Name = toDoItem.Name,
-                IsCompleted = toDoItem.IsComplete
-            };
+         
+            var todoitemdto = mapper.Map<ToDoItemDto>(toDoItem);
             return Results
                 .Created(
                     $"/api/pendientes/{toDoItem.Id}", toDoItem);
         }
 
-        private static async Task<IResult> UpdateToDoItem(AppDbContext dbContext,int id, UpdateToDoItemDto item)
+        private static async Task<IResult> UpdateToDoItem(
+            AppDbContext dbContext,
+            int id, 
+            UpdateToDoItemDto item,
+            IMapper mapper)
         {
             var toDoItem = await dbContext
             .ToDoItems
@@ -93,7 +93,9 @@ namespace ToDoAPI.EndPoints
             return Results.NoContent();
         }
 
-        private static async Task<IResult> DeleteToDoItem(AppDbContext dbContext, int id)
+        private static async Task<IResult> DeleteToDoItem(
+            int id,
+            AppDbContext dbContext)
         {
             var toDoItem = await dbContext
             .ToDoItems
