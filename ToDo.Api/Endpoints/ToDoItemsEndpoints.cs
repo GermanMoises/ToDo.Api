@@ -13,7 +13,7 @@ namespace ToDoAPI.EndPoints
     {
         public static void MapToDoItemsEndpoint(this IEndpointRouteBuilder routes)
         {
-            var toDoItemsEndpoints = routes.MapGroup("/api/pendientes")
+            var toDoItemsEndpoints = routes.MapGroup("/api/pendientes")  
                 .WithTags("Pendientes");
             toDoItemsEndpoints.MapGet("/", GetAllToDoIems);
             toDoItemsEndpoints.MapGet("/{id:int}", GetToDoItemById);
@@ -37,7 +37,7 @@ namespace ToDoAPI.EndPoints
 
           
             return Results.Ok(toDoItemDtos);
-        }
+        } 
 
         private async static Task<IResult> GetToDoItemById(AppDbContext dbContext, IMapper mapper,int id)
         {
